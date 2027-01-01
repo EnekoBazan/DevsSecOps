@@ -1,12 +1,9 @@
-# Dockerfile
-FROM python:3.9-slim
-# Set the working directory
+FROM python:3.13-slim
 WORKDIR /app
-# Copy application files
-COPY . /app/
-# Install dependencies
-RUN pip install flask
-
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+RUN useradd --create-home appuser
+USER appuser
 EXPOSE 5000
-
-CMD [ "flask", "run", "--host=0.0.0.0", "--port=5000", "--debugger", "--reload" ]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
